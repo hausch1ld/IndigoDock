@@ -35,4 +35,13 @@ jobs:
           gh release view "v$version" --json isDraft --jq .isDraft | grep -x true
           hash=$(openssl dgst -sha512 -binary *Setup*.exe | base64 -w0)
           grep -F "sha512: $hash" latest.yml
+          setup=$(awk '/^path: /{print $2}' latest.yml | tr -d '\r')
+          [[ "$setup" == "IndigoDock-Setup-$version.exe" ]]
+          installers=(*Setup*.exe)
+          [[ ${#installers[@]} == 1 ]]
+          if [[ "${installers[0]}" != "$setup" ]]; then
+            mv -- "${installers[0]}" "$setup"
+            mv -- "${installers[0]}.blockmap" "$setup.blockmap"
+          fi
           gh release upload "v$version" ./*.exe ./*.blockmap latest.yml
+

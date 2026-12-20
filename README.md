@@ -1,10 +1,19 @@
 # IndigoDock
 
+IndigoDock is a Windows desktop app that brings your favorite web apps into one window. Keep Steam Chat and Discord side by side while you play, then switch to a saved workspace with Gmail and ChatGPT in a single click.
+
 ![IndigoDock showing Steam Chat and Discord side by side with weather, music and calendar widgets](docs/indigodock.png)
 
 *AI-edited demo with fictional profiles, conversations and sample widget data.*
 
-A customizable Windows workspace for web apps, with persistent profiles, dock groups and a widget sidebar.
+## Features
+
+- **Split view** — Ctrl-click up to four apps to open them side by side. Drag the dividers to resize each column.
+- **Saved groups** — Save a set of apps and their column widths, then reopen the layout from the dock.
+- **Multiple accounts** — Add the same service more than once to keep work and personal accounts separate. You can also opt into a shared browser profile.
+- **Custom services** — Choose from the built-in catalog or add a website by URL.
+- **Widget sidebar** — Keep notes, weather, a calendar, Spotify controls, system stats and the Windows volume mixer visible as you switch groups.
+- **Personalization** — Move the dock to any edge, adjust colors and font size, or hide distracting elements on individual websites.
 
 ## Start
 

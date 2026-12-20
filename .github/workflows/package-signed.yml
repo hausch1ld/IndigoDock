@@ -1,0 +1,56 @@
+name: Package verified Windows runtime
+on:
+  workflow_dispatch:
+    inputs:
+      sha256:
+        description: SHA256 of the locally verified Windows ZIP in the draft release
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Download and verify the prepared runtime
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ inputs.sha256 }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:EXPECTED -notmatch '^[a-fA-F0-9]{64}$') { throw 'Invalid checksum' }
+          gh release download "v$version" --pattern "IndigoDock-$version-win-x64.zip" --output runtime.zip
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash runtime.zip).Hash -ne $env:EXPECTED) { throw 'ZIP verification failed' }
+          Expand-Archive runtime.zip runtime
+      - name: Build installer and portable packages
+        shell: pwsh
+        run: |
+          node node_modules/electron-builder/out/cli/cli.js --win nsis portable --x64 --prepackaged "$pwd/runtime" --publish never
+          if ($LASTEXITCODE -ne 0) { throw 'Packaging failed' }
+          foreach ($exe in Get-ChildItem release/*.exe) {
+            $out = Join-Path $env:RUNNER_TEMP $exe.BaseName
+            7z x $exe.FullName "-o$out" -y | Out-Null
+            $payload = Get-ChildItem $out -Recurse -Filter 'app-64.7z' | Select-Object -First 1
+            if ($payload) { 7z x $payload.FullName "-o$out" -y | Out-Null }
+            foreach ($file in 'IndigoDock.exe','IndigoDock.exe.sig','resources/app.asar') {
+              if ((Get-FileHash "runtime/$file").Hash -ne (Get-FileHash "$out/$file").Hash) { throw "Payload mismatch for $file" }
+            }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Verified-Windows
+          path: |
+            release/*.exe
+            release/*.blockmap
+            release/latest.yml
+          if-no-files-found: error
+

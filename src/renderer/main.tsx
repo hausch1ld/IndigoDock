@@ -989,7 +989,7 @@ function App() {
               <Plus size={24} />
               <span>{t("Custom service")}</span>
             </button>
-            {state.catalog?.map((s) => {
+            {state.catalog?.slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true })).map((s) => {
               const exists = c.services.some((item) => item.id === s.id);
               return (
                 <button

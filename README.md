@@ -1,6 +1,8 @@
 # IndigoDock
 
-![IndigoDock with a Discord and ChatGPT group, appearance settings and a widget sidebar in an offline demo profile](docs/indigodock.png)
+![IndigoDock showing Steam Chat and Discord side by side with weather, music and calendar widgets](docs/indigodock.png)
+
+*AI-edited demo with fictional profiles, conversations and sample widget data.*
 
 A customizable Windows workspace for web apps, with persistent profiles, dock groups and a widget sidebar.
 

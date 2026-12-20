@@ -1,4 +1,18 @@
-# Validation results — 1.8.0
+# Validation results
+
+## 1.9.0
+
+Production compilation and 49 automated tests passed. An isolated Windows run used synthetic HTTPS pages to verify separate Discord and ChatGPT sessions, storage protection and retained data after a second process launch. The Discord popout could access its original same-origin opener and the ChatGPT sign-in window retained its service session. The test did not use private accounts, play a real stream, simulate Windows shutdown or measure multi-week login duration.
+
+## 1.8.1 session persistence update
+
+- 46 automated tests passed; production compilation passed.
+- Isolated Electron test passed 5 checks on first launch and 6 on a second process launch: same-origin persistent storage, restart retention, unrelated-origin denial, login navigation, existing current-user response classification, and fixed-label-only logs.
+- Test HTTPS responses were served locally through the isolated session protocol. No real Discord account or network authentication was used.
+- Installed 1.8.1 archive matches the build; production EVS streaming signature verified. The installed Discord view reported `storage=protected` after restart.
+- Multi-week Discord login lifetime cannot be verified in a short test. This improves local storage protection and adds evidence for future investigations; it does not override Discord session expiration.
+
+## 1.8.0
 
 - TypeScript checking and production compilation passed.
 - 43 automated tests passed.

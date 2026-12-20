@@ -21,7 +21,7 @@ test("saved groups preserve layout widths independently and deletion preserves s
   assert.deepEqual(roundtrip.groups, c.groups);
   deleteGroup(c, "test");
   assert.equal(c.groups.length, 0);
-  assert.equal(c.services.length, 11);
+  assert.equal(c.services.length, 12);
   assert.equal(c.activeGroup, null);
 });
 test("empty columns cannot create groups; regrouping avoids duplicate dock members", () => {

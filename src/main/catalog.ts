@@ -28,6 +28,10 @@ export class Catalog {
       )
         throw Error();
       this.services = items.filter((s) => s.kind === "web");
+      // Merge into the displayed catalog without rewriting user-maintained JSON.
+      if (!items.some(s => s.id === "chatgpt" || /^https:\/\/chatgpt\.com\/?$/i.test(s.url))) {
+        this.services.push(defaults().services.find(s => s.id === "chatgpt")!);
+      }
       this.error = "";
     } catch {
       this.error =

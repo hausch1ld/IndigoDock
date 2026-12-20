@@ -1,5 +1,7 @@
 # IndigoDock
 
+![IndigoDock with a Discord and ChatGPT group, appearance settings and a widget sidebar in an offline demo profile](docs/indigodock.png)
+
 A customizable Windows workspace for web apps, with persistent profiles, dock groups and a widget sidebar.
 
 ## Start
@@ -51,6 +53,13 @@ npm run dist
 Castlabs Electron provides Widevine support. Production playback builds require an appropriate EVS streaming signature; never commit EVS credentials. Keep runtime licensing files in distributions. Packaging alone does not guarantee DRM playback.
 
 See [testing](docs/TESTING.md), [test results](docs/TEST-RESULTS.md), [architecture](docs/ARCHITECTURE.md), [compatibility](docs/COMPATIBILITY.md), and [privacy](docs/PRIVACY.md).
+
+## Version 1.9.0
+
+- Add ChatGPT from **Settings → Services → Add service**. Existing custom catalogs keep their entries. Each new instance gets a separate persistent profile by default.
+- Open a Discord stream in a separate window connected to the original Discord view. Other external links still use the browser confirmation dialog.
+- Windows sign-out now starts the normal shutdown sequence early. Discord also checkpoints storage on workspace navigation. A local marker helps diagnose unexpected sign-outs without saving credentials.
+- Both Discord and ChatGPT request protection against automatic storage eviction. Sign-in duration remains under the provider's control.
 
 ## Version 1.8.0
 

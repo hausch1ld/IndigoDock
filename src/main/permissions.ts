@@ -1,5 +1,6 @@
 import { appPrompt } from "./prompt";
 import { sessionProfile } from "../shared/profiles";
+import { storageOriginAllowed, discordAuthResponse, discordPage } from "../shared/session-health";
 import {
   session,
   dialog,
@@ -37,6 +38,20 @@ export class PermissionManager {
     if (this.installed.has(profile)) return ses;
 
     this.installed.add(profile);
+    // Observe existing responses only. No extra Discord requests, no headers/bodies.
+    const authStates = new Map<number, string>();
+    ses.webRequest.onCompleted({ urls: ["https://discord.com/api/*"] }, (details) => {
+      const state = discordAuthResponse(details.url, details.statusCode);
+      const wc = details.webContents;
+      if (!state || !wc || wc.isDestroyed()) return;
+      const service = this.lookup(wc);
+      if (!service || sessionProfile(service) !== profile || !discordPage(service.url) || !discordPage(wc.getURL())) return;
+      if (!authStates.has(wc.id)) wc.once("destroyed", () => authStates.delete(wc.id));
+      if (authStates.get(wc.id) !== state) {
+        authStates.set(wc.id, state);
+        this.log(`Discord session: authentication=${state}`);
+      }
+    });
     // Persist cookie mutations promptly without reading or copying credential values.
     let flushTimer: ReturnType<typeof setTimeout> | undefined;
     ses.cookies.on("changed", () => {
@@ -79,6 +94,7 @@ export class PermissionManager {
       const s = resolve(wc, url);
 
       if (!s) return false;
+      if (permission === "persistent-storage") return storageOriginAllowed(s.url, url);
 
       if (
         permission === "notifications" &&
@@ -96,6 +112,8 @@ export class PermissionManager {
 
     ses.setPermissionRequestHandler((wc, permission, callback, details) => {
       const s = resolve(wc, details.requestingUrl);
+      if (permission === "persistent-storage")
+        return callback(!!s && storageOriginAllowed(s.url, details.requestingUrl));
 
       const k = keys(
         permission,

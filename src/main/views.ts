@@ -1,4 +1,8 @@
 import { appPrompt } from "./prompt";
+import { childAllowed, childKind } from "../shared/service-windows";
+import type { BrowserWindow } from "electron";
+import { observeDiscordSession } from "./session-health";
+import { discordPage } from "../shared/session-health";
 import { sessionProfile } from "../shared/profiles";
 import { sidebarWidth } from "../shared/sidebar";
 import {
@@ -214,6 +218,15 @@ export class ViewManager {
     v.setBackgroundColor("#191c21");
 
     const wc = v.webContents;
+    if (discordPage(s.url)) observeDiscordSession(wc, this.log);
+    if (origin(s.url) === "https://chatgpt.com") {
+      wc.on("dom-ready", () => {
+        if (origin(wc.getURL()) !== "https://chatgpt.com") return;
+        void wc.executeJavaScriptInIsolatedWorld(1002, [{code:
+          "location.origin === 'https://chatgpt.com' && navigator.storage.persist()"
+        }]).catch(() => this.log("ChatGPT storage protection unavailable."));
+      });
+    }
 
     const originalAgent = wc.getUserAgent();
 
@@ -308,10 +321,45 @@ export class ViewManager {
 
     wc.on("will-redirect", navigate);
 
+    const children = new Set<BrowserWindow>();
     wc.setWindowOpenHandler(({ url }) => {
+      const kind = childKind(s.url, wc.getURL(), url);
+      if (kind) return {
+        action: "allow",
+        overrideBrowserWindowOptions: {
+          width: kind === "stream" ? 960 : 520, height: kind === "stream" ? 600 : 740,
+          autoHideMenuBar: true, backgroundColor: "#191c21", frame: true,
+          webPreferences: { session: wc.session, sandbox: true, contextIsolation: true,
+            nodeIntegration: false, webSecurity: true, backgroundThrottling: false },
+        },
+      };
       void this.external(url);
 
       return { action: "deny" };
+    });
+    wc.on("did-create-window", (child, details) => {
+      const kind = childKind(s.url, wc.getURL(), details.url);
+      if (!kind || child.webContents.session !== wc.session) { child.destroy(); return; }
+      children.add(child);
+      child.setMenu(null);
+      const view = child.webContents;
+      view.setAudioMuted(wc.isAudioMuted());
+      const guard = (event: Electron.Event, url: string) => {
+        if (!childAllowed(kind, url)) event.preventDefault();
+      };
+      view.on("will-navigate", guard);
+      view.on("will-redirect", guard);
+      view.setWindowOpenHandler(({url}) => {
+        if (kind === "stream") void this.external(url);
+        return {action:"deny"};
+      });
+      child.once("closed", () => {
+        children.delete(child);
+        if (!wc.isDestroyed()) void this.checkpoint();
+      });
+    });
+    wc.once("destroyed", () => {
+      for (const child of children) if (!child.isDestroyed()) child.destroy();
     });
 
     wc.on("focus", () => {
@@ -521,13 +569,13 @@ export class ViewManager {
   }
 
   async close() {
-    await this.checkpoint();
+    const pending = this.checkpoint();
     const closing = [...this.views.values()].map((v) =>
       this.closeContents(v.webContents),
     );
 
     this.views.clear();
 
-    await Promise.all(closing);
+    await Promise.all([pending, ...closing]);
   }
 }

@@ -502,6 +502,15 @@ async function main() {
   checkpointTimer.unref();
   win.on("blur", checkpoint);
   win.on("hide", checkpoint);
+  // Windows may skip before-quit on logoff. Start unload handlers immediately
+  // so sites get a chance to persist session state before the OS terminates us.
+  win.on("query-session-end", () => {
+    log("Session lifecycle: Windows sign-out requested.");
+    saveWindow();
+    try { store.flush(); } catch { log("Session lifecycle: configuration write failed."); }
+    app.quit();
+  });
+  powerMonitor.on("lock-screen", checkpoint);
   powerMonitor.on("suspend", checkpoint);
   powerMonitor.on("resume", refresh);
   powerMonitor.on("unlock-screen", refresh);
@@ -509,6 +518,7 @@ async function main() {
     clearInterval(checkpointTimer);
     clearTimeout(restoreTimer);
     powerMonitor.removeListener("suspend", checkpoint);
+    powerMonitor.removeListener("lock-screen", checkpoint);
     powerMonitor.removeListener("resume", refresh);
     powerMonitor.removeListener("unlock-screen", refresh);
   });
@@ -629,6 +639,7 @@ else {
             log(
               "Could not fully save session data while quitting.",
             );
+          log("Session lifecycle: shutdown completed.");
           sessionsSaved = true;
           app.quit();
         });

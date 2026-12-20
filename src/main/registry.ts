@@ -12,6 +12,7 @@ export const definitions = [
   ["instagram", "Instagram", "https://www.instagram.com/"],
   ["x", "X", "https://x.com/"],
   ["youtube", "YouTube", "https://www.youtube.com/"],
+  ["chatgpt", "ChatGPT", "https://chatgpt.com/"],
 ];
 export function defaults(): Config {
   return {

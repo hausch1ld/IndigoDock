@@ -39,13 +39,13 @@ test("hidden inactive apps stay accessible in launcher, empty active group works
   const c = defaults();
   let g = dockGroups(c.services, { groupActive: true, hideInactive: true });
   assert.equal(g.primary.length, 0);
-  assert.equal(g.inactive.length, 11);
+  assert.equal(g.inactive.length, c.services.length);
   assert.equal(g.separator, false);
   c.services[0].running = true;
   g = dockGroups(c.services, { groupActive: true, hideInactive: true });
   assert.equal(g.primary.length, 1);
   assert.equal(g.secondary.length, 0);
-  assert.equal(g.inactive.length, 10);
+  assert.equal(g.inactive.length, c.services.length - 1);
   assert.equal(g.separator, true);
 });
 test("reordering works in both directions and preserves all IDs", () => {

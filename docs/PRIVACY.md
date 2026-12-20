@@ -20,6 +20,16 @@ Release binaries require a separate check: inspect the packaged application arch
 
 Every request requires selecting a specific source in an app-owned dialog. No source is preselected. Sharing system audio is off by default and explicitly labeled as all Windows system audio. Cancellation grants nothing. The selected origin and live frame are checked again before capture is returned. Tests capture only a local synthetic window and do not transmit captured frames.
 
+## Session diagnostics
+
+Since 1.9.0, Discord and ChatGPT request storage protection on load. The Discord view writes a constant marker (the same value for everyone) in its own local storage. Only the presence or initialization of this marker is logged, along with shutdown outcomes. A missing marker can mean a new profile or removed site data. A present marker does not prove credentials are valid. Popouts use their originating service's profile. The README image was captured using offline demo data.
+
+Configured HTTPS services may request persistent storage only for their own origin. Discord requests this protection on document load; it protects against storage eviction, not server-side authentication expiry.
+
+The local, size-bounded diagnostic log records only fixed categories: view started, workspace/login/other page, storage protection status, and accepted/rejected responses from Discord's existing current-user API requests. No additional authentication requests are sent. The probe never reads authentication storage, cookies, tokens, account IDs, response bodies, headers or message content. Events contain no URLs or profile identifiers. Closing the service stops the probe.
+
+A rejected response is evidence that the request was not authenticated, not proof of why. A login-page transition or failed storage probe alone does not establish session expiry or data loss. No credential backup, replay or artificial extension of token lifetimes is performed.
+
 ## Limits
 
 Sign-in persistence is controlled partly by each provider. Local checkpoints preserve stored sessions but cannot prevent provider-side expiry or revocation. IndigoDock does not extract or replay credentials to bypass a sign-in requirement.

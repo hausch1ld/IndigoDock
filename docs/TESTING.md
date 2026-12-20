@@ -18,6 +18,8 @@ The stage marker is `test-results/workspace-180-stage.json`. Rename that marker 
 
 ## Manual verification
 
+For the offline Discord and ChatGPT test, build first and run `node scripts/prepare-desktop-test.mjs --services`. Launch the printed Windows executable twice. The first launch checks the opener and sign-in sessions and creates a demo screenshot. The second verifies profile retention. Inspect `test-results/check190/run.txt` for two OK lines. Use a fresh test directory for each pair of runs.
+
 - Check all four dock positions and three group modes at normal and increased text sizes.
 - Verify group-icon centering and the absence of a selected layout in the creation popup.
 - Switch English/German, apply without closing, and reopen settings.

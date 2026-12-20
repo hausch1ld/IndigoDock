@@ -27,6 +27,8 @@ export function serviceStartUrl(configured: string, restored: string) {
   try {
     const base = new URL(configured);
     const saved = new URL(restored);
+    if (base.origin === "https://chatgpt.com" &&
+        (saved.origin !== base.origin || /^\/(?:api\/)?auth(?:\/|$)/.test(saved.pathname))) return configured;
     if (
       base.hostname === "discord.com" &&
       (saved.origin !== base.origin ||

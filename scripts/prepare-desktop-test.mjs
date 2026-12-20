@@ -19,6 +19,7 @@ await fs.writeFile(
   }),
 );
 await fs.copyFile(
+  process.argv.includes("--services") ? "scripts/service-windows-harness.cjs" :
   process.argv.includes("--legacy") ? "scripts/desktop-harness.cjs" : "scripts/workspace-harness.cjs",
   path.join(resources, "desktop-harness.cjs"),
 );

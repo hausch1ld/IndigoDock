@@ -1,0 +1,38 @@
+name: Attach verified installers to a draft
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        required: true
+        type: string
+      digest:
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check artifact and update manifest before upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ inputs.run_id }}
+          DIGEST: ${{ inputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          run=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID")
+          jq -e '.path == ".github/workflows/package-signed.yml" and .conclusion == "success" and .head_branch == "main"' <<< "$run"
+          id=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[] | select(.name=="Verified-Windows") | .id')
+          gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > packages.zip
+          echo "$DIGEST  packages.zip" | sha256sum --check
+          unzip packages.zip
+          version=$(awk '/^version: /{print $2}' latest.yml | tr -d '\r')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "v$version" --json isDraft --jq .isDraft | grep -x true
+          hash=$(openssl dgst -sha512 -binary *Setup*.exe | base64 -w0)
+          grep -F "sha512: $hash" latest.yml
+          gh release upload "v$version" ./*.exe ./*.blockmap latest.yml

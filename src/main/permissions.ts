@@ -49,8 +49,24 @@ export class PermissionManager {
       if (!authStates.has(wc.id)) wc.once("destroyed", () => authStates.delete(wc.id));
       if (authStates.get(wc.id) !== state) {
         authStates.set(wc.id, state);
+        if(state==="accepted"){
+          const checkpoint=()=>{ses.flushStorageData();void ses.cookies.flushStore().catch(()=>this.log("Discord session: checkpoint failed."))}
+          checkpoint()
+          const later=setTimeout(()=>{if(!wc.isDestroyed()&&discordPage(wc.getURL())==="workspace")checkpoint()},5000)
+          later.unref()
+        }
         this.log(`Discord session: authentication=${state}`);
       }
+    });
+    // Correlate login redirects with network failures, never log URLs or headers.
+    const failures = new WeakSet<WebContents>();
+    ses.webRequest.onErrorOccurred({urls:["https://discord.com/api/*"]},d=>{
+      const wc=d.webContents;
+      if(!wc||wc.isDestroyed()||failures.has(wc)||d.error==="net::ERR_ABORTED"||!discordAuthResponse(d.url,200))return;
+      const service=this.lookup(wc);
+      if(!service||!discordPage(service.url)||!discordPage(wc.getURL()))return;
+      failures.add(wc);
+      this.log("Discord session: account-request=network-error");
     });
     // Persist cookie mutations promptly without reading or copying credential values.
     let flushTimer: ReturnType<typeof setTimeout> | undefined;

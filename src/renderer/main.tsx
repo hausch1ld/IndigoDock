@@ -38,6 +38,7 @@ declare global {
     multidock: Bridge;
   }
 }
+import {Passwords} from './passwords';
 const api = window.multidock;
 const Clock = memo(function Clock({ language }: { language: string }) {
   const [now, setNow] = useState(new Date());
@@ -1401,7 +1402,7 @@ function SettingsDialog({
         </button>
       </div>
       <div className="settings-tabs">
-        {["General", "Appearance", "Services", "Sidebar", "Advanced"].map(
+        {["General", "Appearance", "Services", "Sidebar", "Passwords", "Advanced"].map(
           (tabLabel) => (
             <button
               key={t(tabLabel)}
@@ -1414,6 +1415,7 @@ function SettingsDialog({
         )}
       </div>
       <div className="settings-content">
+        {tab === "Passwords" && <Passwords services={state.config.services} settings={settings} change={setSettings}/>}
         {tab === "General" && (
           <>
             <label className="setting-row">{t("Language")}<select aria-label={t("Language")} value={settings.language} onChange={e=>setSettings({...settings,language:e.target.value as "en"|"de"})}><option value="en">English</option><option value="de">Deutsch</option></select></label>

@@ -1,6 +1,7 @@
 import { translate } from "../shared/i18n";
 import { appPrompt } from "./prompt";
 import { Weather } from "./weather";
+import { installPasswords } from "./passwords";
 import { sessionProfile, newInstance } from "../shared/profiles";
 import { selectApps, createEmptyGroup, fillGroupSlot } from "../shared/groups";
 import { Widgets } from "./widgets";
@@ -170,6 +171,7 @@ async function main() {
   ui.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   ui.webContents.on("will-navigate", (e) => e.preventDefault());
   views = new ViewManager(win, () => store.config, changed, log, ui);
+  installPasswords(win,views,()=>store.config,trusted);
   widgets = new Widgets(views);
   const weather = new Weather();
   ipcMain.handle("weatherSearch", (e, q) => {
@@ -506,6 +508,8 @@ async function main() {
   // so sites get a chance to persist session state before the OS terminates us.
   win.on("query-session-end", () => {
     log("Session lifecycle: Windows sign-out requested.");
+    // Start the storage flush before waiting for renderer unload or window events.
+    void views.checkpoint();
     saveWindow();
     try { store.flush(); } catch { log("Session lifecycle: configuration write failed."); }
     app.quit();

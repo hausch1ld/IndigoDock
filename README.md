@@ -15,6 +15,7 @@ IndigoDock brings web apps together in one Windows desktop window. Keep Steam Ch
 | 🗂️ [Workspaces](#workspaces) | View one app or compare up to four side by side. Save the apps and column widths together. |
 | 📌 [Dock](#dock-and-groups) | Move the dock to any edge, reorder icons, group running services and tuck away inactive ones. |
 | 👥 [Multiple accounts](#services) | Run two accounts for the same site in separate profiles, or opt selected services into one shared browser profile. |
+| 🔐 [Password manager](#passwords) | Save a login per service, fill supported sign-in forms and exclude sites you prefer to handle manually. |
 | 🌐 [Custom services](#adding-a-service) | Pick a familiar app from the catalog, add your own URL or connect a local Home Assistant instance. |
 | 🎛️ [Widgets](#sidebar) | Keep a calendar, notes, music controls, system usage, an audio mixer, a clock and weather beside any workspace. |
 | 🎨 [Appearance](#appearance) | Choose interface colors and font size, change group behavior and show or hide column tabs. |
@@ -72,7 +73,7 @@ Open the gear in the title bar. **Apply** saves changes and keeps the window ope
 
 These are the defaults for a **new profile**. An existing installation keeps its saved choices.
 
-[General](#general) · [Appearance](#appearance) · [Services](#services) · [Sidebar](#sidebar) · [Advanced](#advanced)
+[General](#general) · [Appearance](#appearance) · [Services](#services) · [Sidebar](#sidebar) · [Passwords](#passwords) · [Advanced](#advanced)
 
 ### General
 
@@ -167,6 +168,27 @@ The sidebar starts **collapsed**. Click **Expand sidebar** at the end of the doc
 
 Weather uses [Open-Meteo](https://open-meteo.com/) without a personal API key. Searching sends the location query to the geocoding service. Forecast requests use the selected coordinates. Widget colors are under **Appearance**.
 
+### Passwords
+
+<img src="docs/screens/passwords.png" width="480" alt="Passwords settings showing a saved Discord login and an excluded Steam Chat instance, both using demo data">
+
+Already signed in? Open **Settings → Passwords → Add login**, choose the service and enter your credentials in the IndigoDock dialog. You can do this without signing out. Each service instance can keep a separate login, even if you have two Discord accounts.
+
+When IndigoDock detects a supported sign-in form, choose **Save & fill**, **Not now** or **Never save**. Enter credentials you want to save in the IndigoDock dialog. Check the displayed site address before saving. IndigoDock leaves the final sign-in click and any two-factor verification to you.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| Offer to save passwords | On | Offer to save a login when a supported form appears. Saving requires your approval. |
+| Fill saved logins automatically | On | Fill an empty password field and the matching username on a recognized, focused form. |
+| Add login | No saved logins | Choose an HTTPS service and save a login manually. |
+| Saved logins | Empty | Edit or delete an entry. The list shows the site and profile mode without displaying the password. |
+| Excluded sites | Empty | **Never save** suppresses prompts for that instance and profile. Select **Allow again** and reload the page to reconsider. |
+| Delete all passwords | Action | Remove all saved logins after confirmation. Site exclusions remain in place. |
+
+**Where autofill works.** The service instance, profile and exact HTTPS origin must match. Forms in frames, separate identity-provider sites and multi-step flows with the username and password on different pages are outside the current scope. Reload the sign-in page after changing preferences. Saving a password does not extend a provider’s session.
+
+**Local storage.** IndigoDock encrypts usernames and passwords with Electron `safeStorage` under your Windows account. The encrypted file stays in `%APPDATA%\multidock\passwords.v1.bin`. It is separate from site cookies. To remove a saved login, delete it here even if you have already cleared the browser profile. See [Privacy](docs/PRIVACY.md#saved-passwords) for limitations.
+
 ### Advanced
 
 <img src="docs/screens/advanced.png" width="430" alt="Advanced tab with version, update check, data folder, log and quit controls">
@@ -190,8 +212,8 @@ This tab contains information and actions. It has no persistent switches.
 ### Windows installer
 
 1. Open the **[latest GitHub release](https://github.com/hausch1ld/IndigoDock/releases/latest)** and expand **Assets**. Windows 11 x64 is recommended.
-2. Download **`IndigoDock-Setup-<version>.exe`**. For version 1.9.0, use [IndigoDock-Setup-1.9.0.exe](https://github.com/hausch1ld/IndigoDock/releases/download/v1.9.0/IndigoDock-Setup-1.9.0.exe). The **Source code** archives are for developers.
-3. Run Setup, choose the installation directory and finish the wizard. Release 1.9.0 has no Windows publisher certificate. The Castlabs streaming signature serves a separate purpose.
+2. Download **`IndigoDock-Setup-<version>.exe`**. For version 1.10.0, use [IndigoDock-Setup-1.10.0.exe](https://github.com/hausch1ld/IndigoDock/releases/download/v1.10.0/IndigoDock-Setup-1.10.0.exe). The **Source code** archives are for developers.
+3. Run Setup, choose the installation directory and finish the wizard. Release 1.10.0 has no Windows publisher certificate. The Castlabs streaming signature serves a separate purpose.
 4. Launch IndigoDock from the desktop shortcut. Click a dock icon to open a service and sign in. To change the language, open **Settings → General → Language**, select **Deutsch** or **English**, then click **Apply**.
 5. For later updates, use **Settings → Advanced → Check for updates**. If installing manually, quit IndigoDock fully first.
 

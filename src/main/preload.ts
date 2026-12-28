@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from "electron";
 import type { Bridge, Snapshot } from "../shared/model";
 const bridge: Bridge = {
+  passwords:(action,id)=>ipcRenderer.invoke("manage-passwords",action,id),
   weatherSearch:(q)=>ipcRenderer.invoke("weatherSearch",q),
   weather:()=>ipcRenderer.invoke("weather"),
   widgets:()=>ipcRenderer.invoke("widgets"),

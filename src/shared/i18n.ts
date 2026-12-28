@@ -3,6 +3,14 @@ let language: Language = "en";
 export function setLanguage(value: Language) { language = value; }
 export function locale() { return language === "de" ? "de-DE" : "en-GB"; }
 const german: Record<string,string> = {
+"Add login":"Anmeldung hinzufügen","Choose a service":"Dienst auswählen","Shared":"Gemeinsam","Isolated":"Isoliert","Passwords":"Passwörter", "Offer to save passwords":"Speichern von Passwörtern anbieten",
+"Fill saved logins automatically":"Anmeldedaten automatisch ausfüllen",
+"Saved logins":"Gespeicherte Anmeldedaten","Excluded sites":"Ausgeschlossene Websites",
+"Delete all passwords":"Alle Passwörter löschen","No entries yet.":"Noch keine Einträge.",
+"Removed service":"Entfernter Dienst","Allow again":"Wieder zulassen",
+"Encrypted on this PC under your Windows account. Sign in yourself after filling.":"Auf diesem PC mit deinem Windows-Konto verschlüsselt. Nach dem Ausfüllen meldest du dich selbst an.",
+"Storage unavailable. Existing data was left untouched.":"Speicher nicht verfügbar. Vorhandene Daten bleiben erhalten.",
+"Reload the login page to see the prompt again.":"Lade die Anmeldeseite neu, um den Dialog wieder zu sehen.",
 "Minimize":"Minimieren", "Maximize / Restore":"Maximieren / Wiederherstellen", "Widget sidebar":"Widget-Seitenleiste",
 "Column divider {number}":"Spaltentrenner {number}",
 "Group: ":"Gruppe: ",

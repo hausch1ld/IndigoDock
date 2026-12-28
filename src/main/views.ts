@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { appPrompt } from "./prompt";
 import { childAllowed, childKind } from "../shared/service-windows";
 import type { BrowserWindow } from "electron";
@@ -194,6 +195,7 @@ export class ViewManager {
     const v = new WebContentsView({
       webPreferences: {
         session: this.permissions.get(sessionProfile(s)),
+        preload:path.join(__dirname,"login-preload.cjs"),
 
         nodeIntegration: false,
 

@@ -68,6 +68,8 @@ export const layoutSchema = z.object({
 });
 export type Layout = z.infer<typeof layoutSchema>;
 export const settingsSchema = z.object({
+  offerPasswords:z.boolean().default(true),
+  fillPasswords:z.boolean().default(true),
   language: z.enum(["en", "de"]).default("en"),
   fontSize: z.number().int().min(14).max(20).default(16),
   groupMode: z
@@ -314,7 +316,9 @@ export type WidgetData = {
     repeatOne?: boolean;
   };
 };
+export type PasswordRow={id:string;service:string;origin:string;excluded:boolean;shared:boolean}
 export type Bridge = {
+  passwords:(action:"list"|"edit"|"clear"|"forget"|"add",id?:string)=>Promise<PasswordRow[]|null>;
   weatherSearch: (query: string) => Promise<WeatherLocation[]>;
   weather: () => Promise<WeatherData | null>;
   widgets: () => Promise<WidgetData>;

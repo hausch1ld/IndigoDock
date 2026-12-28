@@ -9,7 +9,7 @@ const patterns = [
   ["access token", /(?:gh[pousr]_[A-Za-z0-9]{25,}|github_pat_[A-Za-z0-9_]{30,})/],
   ["personal Windows path", /[A-Z]:[\\/]+Users[\\/]+(?!test(?:[\\/])|Public(?:[\\/])|example(?:[\\/]))[^\\/\s"'<>]+/i],
 ];
-const prohibited = /(?:^|\/)(?:Cookies|Login Data|Local State|config\.json|diagnostics\.log|\.env(?:\..*)?|.*\.(?:pfx|pem|key))$/i;
+const prohibited = /(?:^|\/)(?:passwords\.v1\.bin(?:\.tmp)?|Cookies|Login Data|Local State|config\.json|diagnostics\.log|\.env(?:\..*)?|.*\.(?:pfx|pem|key))$/i;
 let failed = false, count = 0;
 const scan = (name, data, revision = "working tree") => {
   count++;

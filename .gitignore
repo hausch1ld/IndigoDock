@@ -10,3 +10,5 @@ docs/NEXT-ITERATION.md
 test-results/
 *.log
 assets/AudioMixer.exe
+
+passwords.v1.bin*

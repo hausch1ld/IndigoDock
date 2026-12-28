@@ -6,6 +6,14 @@ IndigoDock stores its configuration, browser profiles, notes, weather location a
 
 There is no IndigoDock analytics, telemetry upload, cloud backup or account-sync service. Embedded sites still communicate with their own providers. Weather sends the typed location search and selected forecast coordinates to Open-Meteo. Update checks contact GitHub only on request. Castlabs/Widevine component management can contact its upstream services.
 
+## Saved passwords
+
+The optional password manager stores an encrypted vault separately from the browser profiles. It never writes a plaintext fallback if encryption is unavailable. Deleting a service or clearing its browser profile leaves its saved login in the vault. Delete the entry in **Settings → Passwords** as well if you no longer want it stored.
+
+On Windows, [Electron safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage) uses DPAPI. This protects the file from other Windows accounts. Other programs running as your Windows user may still be able to decrypt it. There is no separate master password or Windows Hello prompt. A website can access values filled into its own form. Disable automatic filling if you prefer to enter credentials manually.
+
+Never publish the vault, its temporary files or screenshots containing real login details.
+
 ## Publication boundaries
 
 Never publish user-data directories, cookies, local storage, account databases, screenshots of signed-in services, diagnostic logs, EVS credentials, signing keys or environment files. The build packages only compiled application files, public assets and package metadata. Test fixtures use synthetic local data; test results and profiles are excluded from source publishing.

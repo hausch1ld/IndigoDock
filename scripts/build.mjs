@@ -1,4 +1,5 @@
 import "./build-native.mjs";
+for(const name of ["login-preload","vault-preload"])await build({entryPoints:["src/main/"+name+".ts"],outfile:"dist/"+name+".cjs",bundle:true,platform:"node",format:"cjs",external:["electron"],target:"node22"});
 import { build } from "esbuild";
 import { build as vite } from "vite";
 import { mkdir, copyFile } from "node:fs/promises";

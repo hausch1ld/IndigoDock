@@ -6,13 +6,14 @@ export function observeDiscordSession(wc: WebContents, log: (message: string) =>
   let lastPage: string | undefined, lastStorage: string | undefined;
   let busy = false;
   const sample = async (requestPersistence: boolean) => {
-    if (busy || wc.isDestroyed()) return;
+    if (wc.isDestroyed()) return;
     const page = discordPage(wc.getURL());
     if (!page) return;
     if (page !== lastPage) {
       lastPage = page;
       log(`Discord session: page=${page}`);
     }
+    if (busy) return;
     busy = true;
     try {
       // Check only our constant, non-identifying marker. Never enumerate site data.
